@@ -256,12 +256,12 @@ async function handleFile(key, file){
   statusEl.className = "status";
   statusEl.textContent = "正在解码 " + file.name + " …";
   try {
-    const d = await decodeFile(file, 16000);
+    const d = await decodeFile(file, 44100);
     if (state[key] && state[key].url) URL.revokeObjectURL(state[key].url);
     const url = URL.createObjectURL(file);
     state[key] = { name:file.name, ...d, url };
     $("name-" + key).textContent = file.name;
-    $("meta-" + key).textContent = d.duration.toFixed(1) + " 秒 · 16 kHz 单声道 · " + (file.size/1048576).toFixed(1) + " MB";
+    $("meta-" + key).textContent = d.duration.toFixed(1) + " 秒 · 44.1 kHz 单声道 · " + (file.size/1048576).toFixed(1) + " MB";
     $("audio-" + key).src = url;
     card.classList.add("loaded");
     statusEl.textContent = "已就绪，可以开始比对";
@@ -324,8 +324,8 @@ $("run").addEventListener("click", async () => {
   await new Promise(r => setTimeout(r, 30));
   const t0 = performance.now();
   try {
-    const A = await MusicCore.pcmToNotes(state.A.pcm, 16000);
-    const B = await MusicCore.pcmToNotes(state.B.pcm, 16000);
+    const A = await MusicCore.pcmToNotes(state.A.pcm, 44100);
+    const B = await MusicCore.pcmToNotes(state.B.pcm, 44100);
     const data = buildResult(state.A.name, state.B.name, A, B);
     if (!data.ok) throw new Error(data.error);
     state.last = data;
@@ -510,8 +510,8 @@ async function loadDemo(){
     const melA = [60,60,67,67,69,69,67,65,65,64,64,62,62,60];
     const melB = [60,60,67,67,69,69,67,65,65,64,64,64,64,60];
     const durs = [0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.3,0.7];
-    const A = await MusicCore.pcmToNotes(synthPcm(melA, durs, 16000), 16000);
-    const B = await MusicCore.pcmToNotes(synthPcm(melB, durs, 16000), 16000);
+    const A = await MusicCore.pcmToNotes(synthPcm(melA, durs, 44100), 44100);
+    const B = await MusicCore.pcmToNotes(synthPcm(melB, durs, 44100), 44100);
     const d = buildResult("示例_原曲.wav", "示例_待测.wav", A, B);
     if (!d.ok) throw new Error(d.error);
     state.last = d;
